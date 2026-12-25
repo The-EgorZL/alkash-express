@@ -1011,11 +1011,10 @@ cardAdd.onclick = () => {
  const digits = cardNum.value.replace(/\D/g,"");
  if(digits.length < 12) return toast(V("Номер карты коротковат. Нужно минимум 12 цифр. Мы не привередливы, но и не бездонные.","Номер книжки короток. Надобно не меньше дюжины цифр."));
  let name, brand, ico, prem = false;
- const lucky = digits === "666666666666";
- const credit = !lucky && loan && !loan.due && /^(кредит|ссуда|заем)$/.test(norm(cardHolder.value.trim()));
+ const credit = loan && !loan.due && /^(кредит|ссуда|заем)$/.test(norm(cardHolder.value.trim()));
  if(credit){
   name="Алкаш-Банк"; brand="Кредитная карта"; ico="💳"; loan.due=Date.now()+300000; keep("lk_loan",loan);
- } else if(lucky || Math.random() < 0.05){
+ } else if(Math.random() < 0.05){
   name = "Лошара Банк ПРЕМИУМ"; brand = "Лошара Gold"; ico = "👑"; prem = true;
  } else {
   name = BANK_A[Math.floor(Math.random()*BANK_A.length)] + " " + BANK_B[Math.floor(Math.random()*BANK_B.length)];
