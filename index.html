@@ -369,6 +369,32 @@ body.playing .toast:not(.on){visibility:hidden}
 #wheel{aspect-ratio:1;border-radius:50%;border:5px solid var(--line);transition:transform 4s cubic-bezier(.15,.7,.1,1);background:conic-gradient(#e5483b 0 60deg,#f4c542 0 120deg,#3a9d5d 0 180deg,#4677c8 0 240deg,#8a55b5 0 300deg,#ef8a2f 0);position:relative}
 #wheel b{position:absolute;left:50%;top:50%;font-size:1.7rem}
 #wheelRes{text-align:center;font-weight:800;min-height:1.4em;margin-bottom:8px}
+:root{--nav:calc(58px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;height:var(--nav);z-index:57;display:flex;padding-bottom:env(safe-area-inset-bottom);background:var(--head-bg);border-top:2px solid var(--line)}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.25rem;position:relative}
+.tabbar span{font-size:.7rem;font-weight:800}
+.tabbar .n{position:absolute;top:2px;left:calc(50% + 8px);font-style:normal;font-size:.7rem;background:#e5231b;color:#fff;border-radius:9px;padding:0 6px}
+body{padding-bottom:var(--nav)}
+.player{bottom:var(--nav);padding-bottom:6px}
+body.playing{padding-bottom:calc(var(--nav) + 100px)}
+#profModal{left:0;top:0;width:100%;max-height:none;transform:none;border:0;border-radius:0;box-shadow:none;overflow:auto;text-align:center;padding:calc(16px + env(safe-area-inset-top)) max(14px,calc(50% - 320px)) 20px}
+#profModal,#chatModal,#inboxModal{height:calc(100vh - var(--nav));height:calc(100dvh - var(--nav))}
+body.playing #profModal,body.playing #chatModal,body.playing #inboxModal{height:calc(100dvh - var(--nav) - 100px)}
+.drawer{bottom:var(--nav)}
+body.playing .drawer{bottom:calc(var(--nav) + 100px)}
+.toast{bottom:calc(var(--nav) + 14px)}
+body.playing .toast{bottom:calc(var(--nav) + 112px)}
+.toast:not(.on){visibility:hidden}
+.ava{display:block;cursor:pointer}.ava img,.ava>span{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--acc);display:grid;place-items:center;font-size:3rem;margin:0 auto}
+.ava small{display:block;color:var(--muted)}
+#profModal h3{margin:18px 0 8px}#profModal .ord{text-align:left}#profModal .go{margin-top:14px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:6px}.thumbs img{width:58px;height:58px;object-fit:cover;border-radius:8px}.thumbs figure{text-align:center;font-size:.7rem;flex:none}
+#retBody .fld{width:100%;margin:8px 0}.why{display:flex;gap:8px;align-items:center;padding:6px 0}
+#gameBox{position:fixed;inset:0;z-index:90;background:#000;display:none;touch-action:none;user-select:none}
+#gameBox.on{display:block}#gameCv{width:100%;height:100%;display:block}
+#gameQuit{position:absolute;right:10px;top:calc(28px + env(safe-area-inset-top));width:40px;height:40px;background:#fff;color:#000;border-radius:50%}
+#gameHint{position:absolute;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));color:#fff;text-align:center;font-size:.85rem;pointer-events:none}
+#gameWin{position:absolute;left:20px;right:20px;top:35%;max-width:380px;margin:auto;background:var(--card);color:var(--ink);padding:18px;border-radius:12px;text-align:center;font-weight:800}
 </style>
 </head>
 <body>
@@ -513,6 +539,11 @@ body.playing .toast:not(.on){visibility:hidden}
 <audio id="au" preload="none"></audio>
 <div class="modal" id="wheelModal" role="dialog"><div class="mh"><span id="wheelTitle"></span><button class="x btn" onclick="closeAll()">✕</button></div>
  <div class="wh"><i>▼</i><div id="wheel"><b style="transform:translate(-50%,-50%) rotate(30deg) translateY(-90px)">50</b><b style="transform:translate(-50%,-50%) rotate(90deg) translateY(-90px)">🤷</b><b style="transform:translate(-50%,-50%) rotate(150deg) translateY(-90px)">🥟</b><b style="transform:translate(-50%,-50%) rotate(210deg) translateY(-90px)">10</b><b style="transform:translate(-50%,-50%) rotate(270deg) translateY(-90px)">📞</b><b style="transform:translate(-50%,-50%) rotate(330deg) translateY(-90px)">25</b></div></div><p id="wheelRes"></p><button class="go btn" id="spin"></button></div>
+<div class="modal" id="profModal" role="dialog"><div id="profBody"></div></div>
+<div class="modal" id="retModal" role="dialog"><div class="mh"><span id="retTitle"></span><button class="x btn" onclick="openProfile()">←</button></div><div id="retBody"></div></div>
+<div id="gameBox"><canvas id="gameCv"></canvas><button class="btn" id="gameQuit" aria-label="Закрыть">✕</button><p id="gameHint"></p>
+ <div id="gameWin" class="hide"><p id="gameWinText"></p><button class="go btn" id="gameDone">OK</button></div></div>
+<nav class="tabbar"><button id="tabCat">🏠<span id="navCat"></span></button><button id="tabCart">🛒<span id="navCart"></span><i class="n hide" id="navN"></i></button><button id="tabProf">👤<span id="navProf"></span></button></nav>
 <div class="toast" id="toast"></div>
 <div class="secret" id="secret" onclick="this.classList.remove('on')"><div id="secBody"><h3>вот секретная часть отзыва:</h3><b></b><p class="main"></p><div class="sep">секретная часть</div><p class="sec"></p></div></div>
 
@@ -720,7 +751,7 @@ function render(){
 function updateCnt(){
  const n = Object.values(cart).reduce((a,b)=>a+b,0);
  cnt.textContent = n;
- moreN.textContent = n; moreN.classList.toggle("hide",!n);
+ moreN.textContent = n; navN.textContent = n; navN.classList.toggle("hide",!n); moreN.classList.toggle("hide",!n);
  cnt.classList.remove("bump"); void cnt.offsetWidth; cnt.classList.add("bump");
 }
 
@@ -741,7 +772,7 @@ function veilShow(){ veil.classList.add("on"); }
 function closeAll(){
  veil.classList.remove("on");
  drawer.classList.remove("on");
- [payModal,rcModal,authModal,ordModal,prodModal,idModal,zoom,chatModal,inboxModal,loanModal,wheelModal].forEach(m=>m.classList.remove("on"));
+ [payModal,rcModal,authModal,ordModal,prodModal,idModal,zoom,chatModal,inboxModal,loanModal,wheelModal,profModal,retModal].forEach(m=>m.classList.remove("on"));
 }
 veil.onclick = closeAll;
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeAll(); });
@@ -821,7 +852,7 @@ function renderPassForm() {
    <div style="border:0;padding:4px 0"><input class="fld" id="pLast" placeholder="Фамилия" maxlength="24" style="margin:0"></div>
    <div style="border:0;padding:4px 0"><input class="fld" id="pFirst" placeholder="Имя" maxlength="20" style="margin:0"></div>
    <div style="border:0;padding:4px 0"><input class="fld" id="pMid" placeholder="Отчество (необязательно)" maxlength="24" style="margin:0"></div>
-   <div style="border:0;padding:4px 0"><input class="fld" id="pAge" type="number" min="18" max="120" value="42" placeholder="Возраст" style="margin:0"></div>
+   <div style="border:0;padding:4px 0"><input class="fld" id="pAge" type="number" min="18" max="120" placeholder="Возраст" inputmode="numeric" style="margin:0"></div>
   </div>`;
   idConfirm.textContent = "✅ Создать паспорт";
   idConfirm.onclick = createPass;
@@ -831,7 +862,8 @@ function createPass() {
   const last = ($("pLast")?.value || "").trim();
   const first = ($("pFirst")?.value || "").trim();
   const mid = ($("pMid")?.value || "").trim();
-  const age = Math.max(18, Math.min(120, parseInt($("pAge")?.value, 10) || 42));
+  const age = parseInt($("pAge")?.value, 10);
+  if (!(age >= 18 && age <= 120)) { toast(V("Укажи возраст от 18 до 120.","Укажи года: от 18 до 120.")); return; }
   const gender = document.querySelector('input[name="pg"]:checked')?.value || "m";
   if (!last || !first) {
     toast(V("Фамилия и имя обязательны. Даже в шутку.","Фамилию и имя укажи, товарищ."));
@@ -979,10 +1011,11 @@ cardAdd.onclick = () => {
  const digits = cardNum.value.replace(/\D/g,"");
  if(digits.length < 12) return toast(V("Номер карты коротковат. Нужно минимум 12 цифр. Мы не привередливы, но и не бездонные.","Номер книжки короток. Надобно не меньше дюжины цифр."));
  let name, brand, ico, prem = false;
- const credit = loan && !loan.due && /^(кредит|ссуда|заем)$/.test(norm(cardHolder.value.trim()));
+ const lucky = digits === "666666666666";
+ const credit = !lucky && loan && !loan.due && /^(кредит|ссуда|заем)$/.test(norm(cardHolder.value.trim()));
  if(credit){
   name="Алкаш-Банк"; brand="Кредитная карта"; ico="💳"; loan.due=Date.now()+300000; keep("lk_loan",loan);
- } else if(Math.random() < 0.05){
+ } else if(lucky || Math.random() < 0.05){
   name = "Лошара Банк ПРЕМИУМ"; brand = "Лошара Gold"; ico = "👑"; prem = true;
  } else {
   name = BANK_A[Math.floor(Math.random()*BANK_A.length)] + " " + BANK_B[Math.floor(Math.random()*BANK_B.length)];
@@ -1039,6 +1072,7 @@ payBtn.onclick = () => {
 };
 
 function showReceipt(o){
+ rcOrder=o; rcModal.querySelector(".prog i").style.width="0%";
  rcNo.textContent = o.no;
  const d = new Date(o.ts);
  rcBank.textContent = V(o.bank || "Лошара Банк *2280", "Сберкасса");
@@ -1060,20 +1094,12 @@ const ETA=["30 февраля","31 февраля","32 декабря","0 янв
 const eta=o=>ETA[o.ts%ETA.length];
 const STAGES = ["Заказ принят","Собирается на складе","Едет к тебе","У двери (прятаться поздно)"];
 function openTrack(o){
- const mins = (Date.now()-o.ts)/60000;
- const stage = Math.min(STAGES.length-1, Math.floor(mins/1)); // 1 минута = этап (демо-ускорение)
- const body = `
-  <div class="ord" style="margin-top:0">
-   <b>${o.no}</b> · ${fmt(o.sum)}<div class="is">${o.items.map(it=>nm(byId(it.id)).slice(0,26)).join("; ")}</div>
-   <div class="is">${V("Ожидаемая доставка","Ожидаемый подвоз")}: ${eta(o)}</div>
-   <ul class="tl">${V(STAGES,["Наряд принят","Комплектуется на складе","Везут к тебе","У порога (прятаться поздно)"]).map((s,i)=>`<li class="${i<stage?"d":i===stage?"c":""}">${i<stage?"✅":i===stage?"🟡":"⬜"} ${s}</li>`).join("")}</ul>
-  </div>`;
- const m = $("ordModal");
- ordList.innerHTML = body;
- m.querySelector(".mh span").textContent = V("📦 Заказ ","📦 Наряд ") + o.no;
- veilShow(); m.classList.add("on");
+ tracked=o; ordList.innerHTML=trackHtml(o);
+ ordModal.querySelector(".mh span").textContent = V("📦 Заказ ","📦 Наряд ") + o.no;
+ veilShow(); ordModal.classList.add("on");
 }
 ordBtn.onclick = () => {
+ tracked=null;
  const m = $("ordModal");
  m.querySelector(".mh span").textContent = V("📦 Мои заказы","📦 Мои наряды");
  ordList.innerHTML = orders.length ? orders.map(o=>
@@ -1439,6 +1465,134 @@ spin.onclick=()=>{
 setInterval(wheelView,1000);
 themeBtn.addEventListener("click",wheelView);
 wheelView();
+
+/* ---------- доставка: статусы и полоса ---------- */
+let tracked=null;
+const passed=o=>Math.max(0,Date.now()-o.ts);
+const progress=o=>Math.min(100,passed(o)/(STAGES.length*60000)*100);
+const stageNames=()=>V(STAGES,["Наряд принят","Комплектуется на складе","Везут к тебе","У порога (прятаться поздно)"]);
+function statusOf(o){ const i=Math.floor(passed(o)/60000); return i>=STAGES.length ? V("Получен в пункте выдачи","Получен в пункте выдачи") : stageNames()[i]; }
+function trackHtml(o){
+ const stage=Math.floor(passed(o)/60000);
+ return `<div class="ord" style="margin-top:0"><b>${o.no}</b> · ${fmt(o.sum)}
+  <div class="is">${o.items.map(it=>nm(byId(it.id)).slice(0,26)).join("; ")}</div>
+  <div class="is">${V("Ожидаемая доставка","Ожидаемый подвоз")}: ${eta(o)}</div>
+  <div class="prog"><i style="width:${progress(o)}%"></i></div>
+  <ul class="tl">${stageNames().map((s,i)=>`<li class="${i<stage?"d":i===stage?"c":""}">${i<stage?"✅":i===stage?"🟡":"⬜"} ${s}</li>`).join("")}
+  <li class="${stage>=STAGES.length?"c":""}">${stage>=STAGES.length?"✅":"⬜"} ${V("Получен в пункте выдачи","Получен в пункте выдачи")}</li></ul></div>`;
+}
+let rcOrder=null;
+setInterval(()=>{
+ if(tracked && ordModal.classList.contains("on")) ordList.innerHTML=trackHtml(tracked);
+ if(rcOrder && rcModal.classList.contains("on")){ rcModal.querySelector(".prog i").style.width=progress(rcOrder)+"%"; rcStatus.textContent="🟡 "+statusOf(rcOrder); }
+},1000);
+
+/* ---------- профиль и возврат ---------- */
+function openProfile(){
+ closeAll();
+ const last=orders.slice(0,5), ava=localStorage.getItem("lk_ava");
+ profBody.innerHTML=`<label class="ava">${ava?`<img src="${ava}" alt="">`:"<span>🙂</span>"}<input type="file" accept="image/*" id="avaIn" hidden><small>${V("Сменить фото","Сменить карточку")}</small></label>
+  <h2>${user?esc(user.name):V("Гость","Неизвестный гражданин")}</h2>
+  <button class="sm btn" id="profAuth">${user?V("Выйти","Убыть"):V("Войти","Записаться")}</button>
+  <h3>${V("Последние заказы","Последние наряды")}</h3>
+  ${last.map(o=>`<div class="ord"><b>${o.no}</b> · ${fmt(o.sum)}<div class="is">${statusOf(o)}</div>
+   <div class="thumbs">${o.items.map(it=>`<figure><img src="${IMG[it.id]}" alt=""><figcaption>${it.ret?V("возвращён","сдан назад"):"×"+it.q}</figcaption></figure>`).join("")}</div></div>`).join("") || `<p class="empty">${V("Заказов пока нет.","Нарядов пока нет.")}</p>`}
+  <button class="go btn" id="retOpen">↩️ ${V("Возврат","Сдать назад")}</button>`;
+ avaIn.onchange=()=>{
+  const f=avaIn.files[0]; if(!f) return;
+  const img=new Image(), url=URL.createObjectURL(f);
+  img.onload=()=>{ const c=document.createElement("canvas"), m=Math.min(img.width,img.height); c.width=c.height=192;
+   c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192); URL.revokeObjectURL(url);
+   try{ localStorage.setItem("lk_ava",c.toDataURL("image/jpeg",.8)); }catch(e){ toast(V("Фото не сохранилось.","Карточка не сохранилась.")); }
+   openProfile(); };
+  img.onerror=()=>toast(V("Не получилось открыть фото.","Карточку не разобрать."));
+  img.src=url;
+ };
+ profAuth.onclick=()=>{ closeAll(); userBtn.click(); };
+ retOpen.onclick=openReturn;
+ veilShow(); profModal.classList.add("on");
+}
+let retList=[];
+function openReturn(){
+ retList=[]; orders.slice(0,5).forEach(o=>o.items.forEach(it=>{ if(!it.ret) retList.push([o,it]); }));
+ if(!retList.length) return toast(V("Возвращать пока нечего.","Сдавать покамест нечего."));
+ closeAll();
+ const why=V(["Товар не понравился","Товар испортился во время использования","Привезли не тот товар"],["Товар не по нраву","Товар пришёл в негодность","Привезли не то"]);
+ retTitle.textContent=V("↩️ Возврат","↩️ Сдача товара");
+ retBody.innerHTML=`<select class="fld" id="retItem">${retList.map(([o,it],i)=>`<option value="${i}">${nm(byId(it.id)).slice(0,40)} (${o.no})</option>`).join("")}</select>
+  ${why.map((w,i)=>`<label class="why"><input type="radio" name="why" value="${i}" ${i?"":"checked"}> ${w}</label>`).join("")}
+  <textarea class="fld" id="retText" rows="3" maxlength="300" placeholder="${V("Опиши ситуацию","Изложи обстоятельства")}"></textarea>
+  <button class="go btn" id="retGo">${V("Вернуть","Сдать")}</button>`;
+ retGo.onclick=()=>{
+  if(retText.value.trim().length<3) return toast(V("Опиши ситуацию хоть парой слов.","Изложи обстоятельства хоть в двух словах."));
+  const pair=retList[+retItem.value]; closeAll(); startGame(()=>refund(pair));
+ };
+ veilShow(); retModal.classList.add("on");
+}
+function refund([o,it]){
+ it.ret=true; save();
+ const sum=(it.pr??byId(it.id).p)*it.q, card=banks.find(b=>!isCredit(b));
+ if(!moneyInf && card){ card.bal=(Number(card.bal)||0)+Math.min(sum,o.sum); saveBanks(); }
+ addMsg("inf",false,V(`Возврат по заказу ${o.no} принят. Толик в шоке, что вы дошли.`,`Товар по наряду ${o.no} принят назад. Кладовщик дивится, что вы дошли.`));
+}
+
+/* ---------- мини-игра: дворами до пункта выдачи ---------- */
+let game=null;
+const GOAL=5200, KIND=[["puddle",70,6],["🪑",34,34],["👵",32,44],["🐕",40,32],["🗑️",32,38],["🚗",58,36]];
+function startGame(done){
+ const things=[]; for(let x=520,i=0;x<GOAL-300;x+=290+Math.random()*130,i++) things.push({x,k:KIND[(i*5+Math.floor(Math.random()*2))%KIND.length]});
+ game={done,things,x:0,y:0,vy:0,save:0,falls:0,last:0,won:false};
+ gameBox.classList.add("on"); gameWin.classList.add("hide");
+ gameHint.textContent=V("Тапай по экрану, чтобы прыгать. Дойди до пункта выдачи!","Касайся экрана, дабы прыгать. Дойди до пункта выдачи!");
+ requestAnimationFrame(frame);
+}
+function jump(){ if(game && !game.won && game.y===0) game.vy=540; }
+gameCv.onpointerdown=e=>{ e.preventDefault(); jump(); };
+document.addEventListener("keydown",e=>{ if(game&&(e.code==="Space"||e.code==="ArrowUp")){ e.preventDefault(); jump(); } });
+gameQuit.onclick=gameDone.onclick=()=>{ gameBox.classList.remove("on"); game=null; };
+function frame(t){
+ const g=game; if(!g) return;
+ const dt=Math.min(.033,(t-(g.last||t))/1000); g.last=t;
+ if(!g.won){
+  g.x+=200*dt; g.vy-=1400*dt; g.y=Math.max(0,g.y+g.vy*dt); if(g.y===0) g.vy=0;
+  for(const o of g.things){
+   const [kind,w,h]=o.k, dx=o.x-g.x;
+   if(Math.abs(dx)<w/2+8 && g.y<(kind==="puddle"?3:h-10)){ g.falls++; g.x=g.save; g.y=g.vy=0; break; }
+   if(dx<-60) g.save=Math.max(g.save,o.x+60);
+  }
+  if(g.x>=GOAL){ g.won=true; gameWin.classList.remove("hide"); gameWinText.textContent=V("Ты дошёл до ПВЗ! Возврат принят 🎉","Ты дошёл до пункта выдачи! Товар принят 🎉"); g.done(); confetti(); }
+ }
+ draw(g); requestAnimationFrame(frame);
+}
+function draw(g){
+ const c=gameCv, W=c.clientWidth, H=c.clientHeight, d=devicePixelRatio||1;
+ if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){ c.width=Math.round(W*d); c.height=Math.round(H*d); }
+ const q=c.getContext("2d"), k=Math.min(W/420,H/340), w=W/k, h=H/k, ground=h-60, me=80;
+ q.setTransform(k*d,0,0,k*d,0,0);
+ const box=(x,y,a,b,col)=>{ q.fillStyle=col; q.fillRect(x,y,a,b); };
+ const txt=(s,x,y,size,col="#000")=>{ q.fillStyle=col; q.font=`bold ${size}px sans-serif`; q.textAlign="center"; q.fillText(s,x,y); };
+ box(0,0,w,h,"#aebfcc");
+ for(let i=0,x=-(g.x*.3%190);x<w;x+=190,i++){ box(x,ground-200,150,200,"#8d8f94"); for(let r=0;r<6;r++) for(let n=0;n<4;n++) box(x+12+n*35,ground-188+r*30,20,16,(r*3+n)%5?"#4a5566":"#f4d77a"); }
+ for(let x=-(g.x*.6%320);x<w+100;x+=320){ box(x+30,ground-55,90,55,"#7a5140"); box(x+40,ground-42,70,42,"#59392d"); box(x+200,ground-80,8,80,"#5b4632"); txt("🌳",x+204,ground-70,54); }
+ box(0,ground,w,60,"#6b6259"); box(0,ground,w,5,"#8a8178");
+ for(const o of g.things){
+  const [kind,a,b]=o.k, x=me+o.x-g.x; if(x<-80||x>w+80) continue;
+  if(kind==="puddle"){ q.fillStyle="#3d6f9e"; q.beginPath(); q.ellipse(x,ground+4,a/2,7,0,0,7); q.fill(); }
+  else txt(kind,x,ground-3,b);
+ }
+ const px=me+GOAL-g.x; if(px<w+120){ box(px-20,ground-110,110,110,"#d92d20"); box(px+15,ground-60,36,60,"#3b1d18"); txt("ПВЗ",px+35,ground-82,26,"#fff"); }
+ q.save(); q.translate(me,ground-g.y); q.scale(-1,1); txt(g.y?"🤸":"🏃",0,-3,40); q.restore();
+ box(12,12,w-24,8,"#0004"); box(12,12,(w-24)*Math.min(1,g.x/GOAL),8,"#ffd400");
+ if(g.falls) txt(V("Споткнулся: ","Оступился: ")+g.falls,w/2,42,16);
+}
+
+/* ---------- нижняя панель ---------- */
+function navView(){ navCat.textContent=V("Каталог","Список"); navCart.textContent=V("Корзина","Корзина"); navProf.textContent=V("Профиль","Карточка"); }
+tabCat.onclick=()=>{ closeAll(); scrollTo({top:0,behavior:"smooth"}); };
+tabCart.onclick=()=>{ closeAll(); openCart(); };
+tabProf.onclick=openProfile;
+themeBtn.addEventListener("click",navView);
+navView(); updateCnt();
 
 /* ---------- старт ---------- */
 uniqueNames();
