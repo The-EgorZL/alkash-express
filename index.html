@@ -1555,13 +1555,13 @@ function startGame(done){
  requestAnimationFrame(frame);
 }
 const stuck=()=>!game||game.won||game.lost||game.gopT;
-function jump(){ if(!stuck() && game.y===0){ game.crawl=0; game.vy=540; } }
-function crawl(){ if(stuck()) return; game.crawl=2; if(game.y>0) game.vy=-700; }
+function jump(){ if(stuck()||game.y>0) return; if(game.crawl>0){ game.crawl=0; return; } game.vy=540; }
+function crawl(){ if(stuck()) return; game.crawl=2; if(game.y>0){ if(game.y<60) game.y=game.vy=0; else game.vy=-700; } }
 let downY=null;
 gameCv.onpointerdown=e=>{ e.preventDefault(); downY=e.clientY; jump(); };
 gameCv.onpointermove=e=>{ if(downY!==null && e.clientY-downY>30){ downY=null; crawl(); } };
 gameCv.onpointerup=gameCv.onpointercancel=()=>{ downY=null; };
-document.addEventListener("keydown",e=>{ if(game&&(e.code==="Space"||e.code==="ArrowUp")){ e.preventDefault(); jump(); } if(game&&e.code==="ArrowDown"){ e.preventDefault(); crawl(); } });
+document.addEventListener("keydown",e=>{ if(game&&(e.code==="Space"||e.code==="ArrowUp")){ e.preventDefault(); if(!e.repeat) jump(); } if(game&&e.code==="ArrowDown"){ e.preventDefault(); crawl(); } });
 gameQuit.onclick=gameDone.onclick=()=>{ gameBox.classList.remove("on"); game=null; };
 function frame(t){
  const g=game; if(!g) return;
