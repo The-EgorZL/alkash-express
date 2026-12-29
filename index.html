@@ -398,7 +398,7 @@ body.playing .toast{bottom:calc(var(--nav) + 112px)}
 #getBtn{position:fixed;left:16px;right:16px;max-width:420px;margin:auto;bottom:calc(var(--nav,0px) + 12px + env(safe-area-inset-bottom));z-index:35;background:#16a34a;color:#fff;font-weight:900;font-size:1.1rem;padding:16px;border:0;border-radius:14px;box-shadow:0 8px 24px #0006;display:none}
 body.playing #getBtn{bottom:calc(var(--nav,0px) + 112px)}
 #door{position:fixed;inset:0;z-index:99;background:#000;display:none}#door.on{display:block}
-#door svg{width:100%;height:100%;display:block}#door svg g{transform-box:view-box}
+#door svg{position:absolute;inset:0;margin:auto;display:block;overflow:hidden;width:min(100vw,calc(100vh*4/7));height:min(100vh,calc(100vw*7/4));width:min(100vw,calc(100dvh*4/7));height:min(100dvh,calc(100vw*7/4))}#door svg g{transform-box:view-box}
 #gameWinText{display:block;margin:0 0 14px;line-height:1.4}
 #doorSay{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto;background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center;font-weight:800}
 #doorSkip{position:absolute;right:10px;top:calc(12px + env(safe-area-inset-top));background:#fff;color:#111;border:0;border-radius:20px;padding:8px 14px;font-weight:700}
@@ -1702,9 +1702,10 @@ tabProf.onclick=openProfile;
 themeBtn.addEventListener("click",navView);
 navView(); updateCnt();
 
-/* ---------- короткие названия ---------- */
-const NAMES={"1": ["Порошок от похмелья, антипохмелин", "Порошок от тяжёлой головы"], "2": ["Тапок возвратный для жены", "Тапок возвратный для супруги"], "3": ["Пиво Балтика 9 из гаража, 2007 год", "Пиво Жигулёвское выдержанное в сарае"], "4": ["Рассол огуречный с укропом", "Рассол огуречный, высший сорт"], "5": ["Справка об усталости от врача", "Справка от лекаря об усталости"], "6": ["Шаурма большая, двойной соус", "Пирожок с мясом утренний"], "7": ["Навигатор до дома автомобильный", "Карта путеводитель до дому"], "8": ["Будильник механический настольный", "Будильник заводной настольный"], "9": ["Такси до дома, долгий маршрут", "Извозчик до дому, дальняя дорога"], "10": ["Оправдания для начальника, набор", "Уважительные причины для начальника, набор"], "11": ["Пельмени замороженные, последняя пачка", "Пельмени из ледника, последняя пачка"], "12": ["Сушняк в банке, концентрат", "Настой для жажды в жестянке"], "13": ["Ключи от гаража, дубликат", "Ключ от сарая запасной"], "14": ["Сгущёнка из козьего молока", "Молоко козье сгущённое"], "15": ["Семечки полосатые жареные", "Семечки дворовые калёные"], "16": ["Дверь белая левая, бывшая в употреблении", "Дверца от повозки, бывалая"], "17": ["Пакет из Пятёрочки прочный", "Авоська плетёная прочная"], "18": ["Носки разные, три штуки", "Носки разные, три штуки"], "19": ["Чай экономный, один пакетик", "Чай бережливый, одна щепотка"], "20": ["Вода из под раковины", "Вода из под умывальника"], "21": ["Бак мусорный на колёсиках", "Ведро помойное на колёсиках"], "22": ["Кабель зарядный в синей изоленте", "Шнур накачки в синей обмотке"], "23": ["Сок болотный, 2 литра", "Напиток болотный, 2 литра"], "24": ["Кефир домашний, 2 литра", "Простокваша свежая, 2 литра"], "25": ["Туалет транспортный многофункциональный", "Отхожее ведро многоцелевое"], "26": ["Диван реактивный раскладной", "Тахта самоходная паровая"], "27": ["Кирпич красный строительный", "Кирпич красный печной"], "28": ["Таблетки отупляющие", "Пилюли простодушия"], "29": ["Флешка на 1 байт", "Книжица записная крохотная"], "30": ["Автомобиль ЗАЗ 968М подержанный", "Повозка Запорожец бывалая"], "31": ["Поездка на грузовике БелАЗ, до 8 человек", "Прогулка на самосвале, до 8 душ"], "32": ["Монета 5 копеек 1961 года", "Пятак 1961 года"], "33": ["Духи мужские стойкий аромат, 250 мл", "Одеколон крепкий, четверть литра"], "34": ["Зонт бронированный от тёщи", "Зонт кованый супротив тёщи"], "35": ["Копилка носок шерстяная", "Чулок кубышка шерстяной"], "36": ["Смартфон POCO X3 Pro голубой", "Аппарат переговорный голубой карманный"], "37": ["Табуретка на колёсиках с гвоздями", "Табурет на колёсиках с гвоздями"], "38": ["Бисер крупный из гаек, краска в подарок", "Бисер крупный из гаек с краскою"], "39": ["Бронежилет картонный из тетрадей", "Латы картонные из тетрадей"], "40": ["Збека сладкая синяя, банка", "Збека приправа синяя, банка"], "41": ["Украшение ёлочное из носка", "Игрушка ёлочная из носка"], "42": ["Вода из под пельменей, концентрат", "Отвар пельменный крепкий"], "43": ["Крышка от баклажки коллекционная, ручка в подарок", "Крышка от бидона редкая, ручка в подарок"], "44": ["Салат оливье в тазу с ложкой", "Салат мясной в тазу с ложкою"], "45": ["Мандарин семейный, 1 штука", "Мандарин семейный, 1 штука"]};
-P.forEach(p=>{ if(NAMES[p.id]){ p.n=NAMES[p.id][0]; SP[p.id]=NAMES[p.id][1]; } });
+/* ---------- названия без скобок ---------- */
+const NEW_NAMES={"42": ["Вода из-под пельменей «Бабушкин бульон», концентрат с лаврушкой", "Отвар пельменный «Бабушкин», с лаврушкой"], "43": ["Крышка от баклажки коллекционная, резьба чуть сорвана, ручка в подарок", "Крышка от бидона редкостная, ручка даром"], "44": ["Оливье с пробегом 325 000 км, ложка-рычаг в комплекте", "Салат мясной с пробегом, ложка в придачу"], "45": ["Мандарин семейный, один на всех, делить по линейке", "Мандарин семейный, один на всю избу"]};
+const noBr=t=>t.replace(/\s*\(/g,", ").replace(/\)/g,"");
+P.forEach(p=>{ if(NEW_NAMES[p.id]){ p.n=NEW_NAMES[p.id][0]; SP[p.id]=NEW_NAMES[p.id][1]; } p.n=noBr(p.n); SP[p.id]=noBr(SP[p.id]); });
 
 /* ---------- подписка ---------- */
 const PREM_COST=1500, PREM_MS=420000;
@@ -1800,62 +1801,91 @@ function planAd(ms){ setTimeout(()=>{ planAd(showAd()?120000+Math.random()*12000
 planAd(40000);
 
 /* ---------- погоня за крестиком ---------- */
-const SEG=620, PITS=[0,1,2,3,4].map(i=>500+i*SEG), LEN=PITS[4]+650;
-const PLATS=PITS.flatMap(s=>[[s+60,100,60],[s+220,100,90]]); /* x, ширина, высота */
-const overPit=x=>PITS.some(s=>x>s&&x<s+340);
+/* ямы: начало, длина, платформы [сдвиг, ширина, высота, тип] */
+const PITS=[
+ [500,340,[[40,110,60],[210,110,90]]],
+ [1200,380,[[50,90,50,"spring"],[180,150,140]]],
+ [1940,360,[[60,120,60,"move"],[250,90,70]]],
+ [2660,420,[[40,80,50,"crumb"],[170,80,75,"crumb"],[300,80,50,"crumb"]]],
+ [3440,440,[[40,90,60],[180,90,110,"move"],[320,90,70,"crumb"]]]
+];
+const LEN=4500;
+const PLATS=PITS.flatMap(([s,,l])=>l.map(([dx,w,h,type])=>({x:s+dx,w,h,type})));
+const overPit=x=>PITS.some(([s,n])=>x>s&&x<s+n);
+const platH=(p,c)=>p.type==="move"?p.h+Math.sin(c.t*2.4)*(p.h>90?20:30):p.h;
+const broken=(p,c)=>p.hit!==undefined&&c.t-p.hit>.45;
 function startChase(){
- chase={x:0,y:0,vy:0,air:0,falls:0,last:0,save:0};
+ PLATS.forEach(p=>delete p.hit);
+ chase={x:0,y:0,vy:0,air:0,t:0,on:null,cy:0,falls:0,last:0,save:0};
  chaseBox.classList.add("on");
  chaseHint.textContent=V("Догони крестик! Тап — прыжок","Догони крестик! Коснись — прыжок");
  requestAnimationFrame(chaseFrame);
 }
-function chaseJump(){ const c=chase; if(c&&c.air<.1){ c.vy=540; c.air=1; } }
+function chaseJump(){ const c=chase; if(c&&c.air<.1){ c.vy=650; c.air=1; c.on=null; } }
 function chaseEnd(won,text){
  chase=null; chaseBox.classList.remove("on");
  if(won){ adBox.classList.remove("on"); confetti(); toast(text); }
 }
-function chaseFrame(t){
+function chaseFrame(now){
  const c=chase; if(!c) return;
- const dt=Math.min(.033,(t-(c.last||t))/1000); c.last=t;
- const was=c.y;
- c.x+=200*dt; c.vy-=1400*dt; c.y+=c.vy*dt; c.air+=dt;
- const plat=c.vy<=0&&PLATS.find(([px,w,h])=>c.x>px-10&&c.x<px+w+10&&was>=h&&c.y<=h);
- if(plat){ c.y=plat[2]; c.vy=0; c.air=0; }
- else if(c.y<=0&&was>=0&&!overPit(c.x)){ c.y=0; c.vy=0; c.air=0; }
- if(c.y<-90){
-  c.falls++;
-  if(c.falls>=5) return chaseEnd(true,V("Крестик сжалился и закрылся сам.","Крестик сжалился и закрылся сам."));
-  c.x=c.save; c.y=c.vy=c.air=0;
+ const dt=Math.min(.033,(now-(c.last||now))/1000); c.last=now; c.t+=dt; c.x+=200*dt; c.air+=dt;
+ const inside=p=>c.x>p.x-10&&c.x<p.x+p.w+10;
+ if(c.on && inside(c.on) && !broken(c.on,c)){ c.y=platH(c.on,c); c.vy=0; c.air=0; }
+ else {
+  c.on=null; const was=c.y; c.vy-=2000*dt; c.y+=c.vy*dt;
+  const p=c.vy<=0&&PLATS.find(p=>inside(p)&&!broken(p,c)&&was>=platH(p,c)-4&&c.y<=platH(p,c));
+  if(p){
+   c.y=platH(p,c); c.air=0;
+   if(p.type==="spring"){ c.vy=850; c.air=1; p.boing=c.t; }
+   else { c.vy=0; c.on=p; if(p.type==="crumb"&&p.hit===undefined) p.hit=c.t; }
+  } else if(c.y<=0&&was>=0&&!overPit(c.x)){ c.y=0; c.vy=0; c.air=0; }
  }
- for(const s of PITS) if(c.x>s+420) c.save=Math.max(c.save,s+420);
+ if(c.y<-90){
+  if(++c.falls>=5) return chaseEnd(true,"Крестик сжалился и закрылся сам.");
+  c.x=c.save; c.y=c.vy=c.air=0; PLATS.forEach(p=>delete p.hit);
+ }
+ for(const [s,n] of PITS) if(c.x>s+n+40) c.save=Math.max(c.save,s+n+40);
  if(c.x>=LEN) return chaseEnd(true,V("Крестик пойман! Реклама закрыта.","Крестик пойман! Объявление убрано."));
- chaseDraw(c); requestAnimationFrame(chaseFrame);
+ chaseDraw(c,dt); requestAnimationFrame(chaseFrame);
 }
-function chaseDraw(c){
+function chaseDraw(c,dt){
  const cv=chaseCv, W=cv.clientWidth, H=cv.clientHeight, d=devicePixelRatio||1;
  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); }
  const q=cv.getContext("2d"), k=Math.min(W/420,H/340), w=W/k, h=H/k, ground=h-80, me=80;
  q.setTransform(k*d,0,0,k*d,0,0);
- const box=(x,y,a,b,col)=>{ q.fillStyle=col; q.fillRect(x,y,a,b); };
- const dot=(x,y,r,col)=>{ q.fillStyle=col; q.beginPath(); q.arc(x,y,r,0,7); q.fill(); };
- const line=(col,wd,...p)=>{ q.strokeStyle=col; q.lineWidth=wd; q.lineCap="round"; q.beginPath(); q.moveTo(p[0],p[1]); for(let i=2;i<p.length;i+=2) q.lineTo(p[i],p[i+1]); q.stroke(); };
+ const box=(x,y,a,b,col,r=0)=>{ q.fillStyle=col; q.beginPath(); q.roundRect?q.roundRect(x,y,a,b,r):q.rect(x,y,a,b); q.fill(); };
+ const dot=(x,y,r,col,ry=r)=>{ q.fillStyle=col; q.beginPath(); q.ellipse(x,y,r,ry,0,0,7); q.fill(); };
+ const line=(col,wd,...p)=>{ q.strokeStyle=col; q.lineWidth=wd; q.lineCap=q.lineJoin="round"; q.beginPath(); q.moveTo(p[0],p[1]); for(let i=2;i<p.length;i+=2) q.lineTo(p[i],p[i+1]); q.stroke(); };
  box(0,0,w,h,"#27365f");
  for(let x=-(c.x*.3%180),i=0;x<w;x+=180,i++){ box(x,ground-180,130,h,"#3d4a72"); for(let r=0;r<5;r++) for(let n=0;n<4;n++) box(x+12+n*29,ground-165+r*30,15,17,(r+n+i)%3?"#2b3559":"#f6d77c"); }
- /* земля с ямами */
  for(let x=Math.floor((c.x-me)/10)*10;x<c.x+w;x+=10) if(!overPit(x+5)){ box(me+x-c.x,ground,11,80,"#6e665c"); box(me+x-c.x,ground,11,6,"#8fbf6a"); }
- /* летающие платформы */
- for(const [px,pw,ph] of PLATS){ const x=me+px-c.x; if(x>w||x+pw<0) continue; const y=ground-ph; box(x,y,pw,12,"#c98a45"); box(x,y,pw,4,"#e8b370"); for(const a of[14,pw-14]) line("#fff9",3,x+a-6,y+17,x+a+6,y+17+4*Math.sin(c.x/9)); }
+ /* платформы: доска, батут, лифт, трухлявая */
+ for(const p of PLATS){
+  let x=me+p.x-c.x; if(x>w||x+p.w<0||broken(p,c)) continue;
+  let y=ground-platH(p,c);
+  if(p.type==="spring"){ const s=p.boing!==undefined&&c.t-p.boing<.15?6:0; line("#cfd6e6",3,x+20,y+32,x+p.w-20,y+26,x+20,y+20,x+p.w-20,y+13+s); box(x,y+s,p.w,11,"#e5483b",5); box(x+8,y+s+2,p.w-16,3,"#ff9a8f"); }
+  else if(p.type==="move"){ box(x,y,p.w,13,"#4aa3d8",4); box(x+6,y+3,p.w-12,3,"#bfe6ff"); line("#fff8",2,x+p.w/2,y+18,x+p.w/2,y+34); line("#fff8",2,x+p.w/2-5,y+28,x+p.w/2,y+34,x+p.w/2+5,y+28); }
+  else if(p.type==="crumb"){ if(p.hit!==undefined){ x+=Math.sin(c.t*70)*2; y+=(c.t-p.hit)*10; } box(x,y,p.w,12,"#8b7b6b",2); line("#3b322b",2,x+p.w*.3,y,x+p.w*.4,y+7,x+p.w*.35,y+12); line("#3b322b",2,x+p.w*.7,y,x+p.w*.62,y+12); }
+  else { box(x,y,p.w,13,"#c98a45",3); box(x,y,p.w,4,"#e8b370"); dot(x+9,y+8,2,"#6e4d27"); dot(x+p.w-9,y+8,2,"#6e4d27"); }
+ }
  /* крестик убегает */
  const gap=Math.min(170,LEN-c.x), xx=me+gap, ahead=c.x+gap;
- const top=PLATS.find(([px,pw])=>ahead>px-30&&ahead<px+pw+30), cy=ground-(top?top[2]:overPit(ahead)?75:0)-34-Math.abs(Math.sin(c.x/22))*10, s=Math.sin(c.x/11)*9;
- line("#fff",4,xx-6,cy+14,xx-8+s,cy+32); line("#fff",4,xx+6,cy+14,xx+8-s,cy+32);
+ const top=PLATS.find(p=>ahead>p.x-20&&ahead<p.x+p.w+20&&!broken(p,c));
+ c.cy+=((top?platH(top,c):overPit(ahead)?80:0)-c.cy)*Math.min(1,dt*10);
+ const cy=ground-c.cy-34-Math.abs(Math.sin(c.x/22))*10, sw=Math.sin(c.x/11)*9;
+ line("#fff",4,xx-6,cy+14,xx-8+sw,cy+32); line("#fff",4,xx+6,cy+14,xx+8-sw,cy+32);
  dot(xx,cy,18,"#e5231b"); line("#fff",5,xx-7,cy-7,xx+7,cy+7); line("#fff",5,xx+7,cy-7,xx-7,cy+7);
- /* герой */
- const y=ground-c.y, l=c.air>.1?8:Math.sin(c.x/14)*11;
- line("#263238",7,me,y-22,me+l,y-2); line("#37474f",7,me,y-22,me-l,y-2);
- line("#2a68ad",15,me,y-23,me+3,y-40); line("#f0c29c",5,me+2,y-37,me+16,y-30-l/2);
- dot(me+5,y-52,10,"#f0c29c"); dot(me+9,y-54,1.6,"#222"); box(me-6,y-65,20,8,"#444b55"); box(me+8,y-59,11,3,"#333a44");
- box(14,14,w-28,8,"#0005"); box(14,14,(w-28)*Math.min(1,c.x/LEN),8,"#ffd400");
+ /* герой тот же, что в игре про возврат */
+ const air=c.air>.1, s=Math.sin(c.x/17), y=ground-c.y;
+ const limb=(col,wd,a,b,cx,cy,e,f)=>line(col,wd,me+a,y+b,me+cx,y+cy,me+e,y+f);
+ const leg=(v,col)=>{ const [kx,ky,fx,fy]=air?[v>0?12:-2,-14,v>0?5:-12,-5]:[v*9,-12,v*16-(v<0?5:0),-3-Math.max(0,-v)*7]; limb(col,7,0,-23,kx,ky,fx,fy); box(me+fx-4,y+fy-2,12,6,"#222",3); };
+ const arm=(v,col)=>{ const e=air?[v>0?14:-14,-48]:[v*15,-27]; limb(col,5,3,-41,v*7,-31,e[0],e[1]); dot(me+e[0],y+e[1],3,"#f0c29c"); };
+ arm(-s||-.4,"#1f4d80"); leg(-s,"#263238");
+ line("#2a68ad",15,me,y-24,me+3,y-40); line("#fff",2,me-4,y-26,me-1,y-40);
+ dot(me+5,y-52,10,"#f0c29c"); dot(me+9,y-54,1.6,"#222"); line("#8a4b32",1.5,me+8,y-47,me+12,y-48);
+ box(me-6,y-66,20,9,"#444b55",4); box(me+8,y-60,11,3,"#333a44",1);
+ leg(s,"#37474f"); arm(s||.4,"#2a68ad");
+ box(14,14,w-28,8,"#0005",4); box(14,14,(w-28)*Math.min(1,c.x/LEN),8,"#ffd400",4);
  if(c.falls){ q.fillStyle="#fff"; q.font="bold 16px sans-serif"; q.textAlign="center"; q.fillText(V("Падения: ","Оступился: ")+c.falls+" из 5",w/2,44); }
 }
 adClose.onclick=startChase;
